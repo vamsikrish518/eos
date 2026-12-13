@@ -1,9 +1,9 @@
 site_name: EoS Documentation
-site_description: Next-generation embedded OS build system
+site_description: Embedded OS framework in C11
 site_url: https://eos.dev
 
 repo_name: eos
-repo_url: https://github.com/example/eos
+repo_url: https://github.com/embeddedos-org/eos
 
 theme:
   name: material
@@ -32,31 +32,46 @@ theme:
   icon:
     repo: fontawesome/brands/github
 
+# Every entry below is a file under docs/. Pages that are not listed are
+# still built and searchable; mkdocs build --strict fails on a missing file.
 nav:
   - Home: index.md
-  - Getting Started: getting-started.md
-  - Architecture: architecture.md
-  - User Guide:
-    - Build: guide/build.md
-    - System: guide/system.md
-    - Firmware: guide/firmware.md
-    - Hybrid: guide/hybrid.md
-    - Layers: guide/layers.md
-  - Configuration:
-    - eos.yaml Schema: config/schema.md
-    - Toolchains: config/toolchains.md
-    - Boards: config/boards.md
-  - API Reference:
-    - Core Types: api/types.md
-    - Config: api/config.md
-    - Graph: api/graph.md
-    - Backends: api/backends.md
-    - System: api/system.md
-    - Firmware: api/firmware.md
-  - Examples:
-    - Linux Image: examples/linux.md
-    - RTOS Firmware: examples/rtos.md
-    - Hybrid System: examples/hybrid.md
+  - Getting Started:
+    - Getting Started: getting-started.md
+    - Host quickstart: quickstart-host.md
+    - STM32 quickstart: quickstart-stm32.md
+    - nRF52 quickstart: quickstart-nrf52.md
+    - Raspberry Pi 4 quickstart: quickstart-rpi4.md
+    - Choosing a product profile: choosing-a-product-profile.md
+    - Troubleshooting: troubleshooting.md
+  - Guides:
+    - Integration guide: integration-guide.md
+    - Adding hardware: adding-hardware.md
+    - UI / LVGL: ui-guide.md
+    - Security hardening: security-hardening-guide.md
+    - Configuration examples: tutorials/configuration-examples.md
+    - Debugging: tutorials/debugging-guide.md
+    - Networking protocols: tutorials/networking-protocols.md
+    - Wireless stacks: tutorials/wireless-stacks.md
+    - STM32F407 deployment: tutorials/stm32-deployment.md
+  - Architecture:
+    - Architecture: architecture.md
+    - Hardware alignment: hardware-alignment.md
+    - Three-way alignment: three-way-alignment.md
+    - MQTT client design: eos-mqtt-client-design.md
+    - Decision records: adr/README.md
+  - API:
+    - API reference: api-reference.md
+    - Versioning policy: api-versioning-policy.md
+    - Release process: api-release-process.md
+    - Patch release cadence: patch-release-cadence.md
+
+# docs/wiki/ is published as the GitHub wiki and uses wiki page links;
+# docs/process/ holds contributor and agent process files whose links point
+# outside docs/. Both stay in the repository but are not part of the site.
+exclude_docs: |
+  wiki/
+  process/
 
 markdown_extensions:
   - admonition
@@ -85,4 +100,4 @@ plugins:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/example/eos
+      link: https://github.com/embeddedos-org/eos

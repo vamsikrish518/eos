@@ -1,0 +1,8 @@
+# Packages needed to build the documentation site from mkdocs.yml:
+#   python -m pip install -r docs/requirements.txt
+#   mkdocs build --strict
+# Versions are the ones the site was last built with (12 Dec 2026).
+mkdocs==1.6.1
+mkdocs-material==9.7.7
+mkdocs-minify-plugin==0.8.0
+pymdown-extensions==12.3

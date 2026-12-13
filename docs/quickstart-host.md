@@ -11,7 +11,11 @@ Build and test EoS on your development machine — Linux, macOS, or Windows. No 
 - **Develop application logic** before targeting real hardware
 - **CI/CD** — run automated tests on any build server
 
-The host build uses the **Linux HAL backend** which simulates GPIO, UART, and other peripherals via printf/stdin.
+The host build uses the **host HAL backend** (`hal/src/hal_linux.c` on Linux
+and macOS, `hal/src/hal_win32.c` on Windows). It does not simulate
+peripherals: most calls are stubs that succeed and do nothing (see
+[How the host build works](#how-the-host-build-works)). Examples print their
+own progress with `printf`.
 
 ## Prerequisites
 
@@ -57,8 +61,9 @@ Press `Ctrl+C` to stop.
 
 ## Step 3: Run the full test suite
 
+From the root of your `eos` checkout (`cd ../..` from `examples/blink-gpio`):
+
 ```bash
-cd eos
 cmake -B build -DEOS_BUILD_TESTS=ON
 cmake --build build
 ctest --test-dir build --output-on-failure
@@ -66,13 +71,18 @@ ctest --test-dir build --output-on-failure
 
 ---
 
-## Try all examples
+## Try the other host examples
+
+Three examples build on a Linux host today. `blink-gpio` and `uart-echo`
+produce programs you can run (`uart-echo` waits for input that the host UART
+stub never delivers); `ble-sensor` compiles but, by design, links no host
+binary because the kernel has no host port. The others do not build yet; [`examples/README.md`](https://github.com/embeddedos-org/eos/blob/master/examples/README.md)
+lists each one's status.
 
 ```bash
-cd eos/examples
+cd examples   # from the root of your eos checkout
 
-# Each example builds the same way:
-for example in blink-gpio uart-echo multitask-rtos posix-app multicore-amp; do
+for example in blink-gpio uart-echo ble-sensor; do
   echo "=== Building $example ==="
   cd $example
   cmake -B build -DEOS_PRODUCT=iot
@@ -83,14 +93,19 @@ done
 
 ## How the host build works
 
-| HAL Function | Host Behavior |
-|-------------|--------------|
-| `eos_gpio_write(pin, val)` | Prints `GPIO <pin>: HIGH/LOW` |
-| `eos_gpio_read(pin)` | Returns simulated value |
-| `eos_uart_write(port, data, len)` | Writes to stdout |
-| `eos_uart_read(port, buf, len, timeout)` | Reads from stdin (with timeout) |
-| `eos_delay_ms(ms)` | Calls `usleep()` / `Sleep()` |
-| `eos_get_tick_ms()` | Uses `clock_gettime()` / `QueryPerformanceCounter()` |
+| HAL function | Linux / macOS (`hal_linux.c`) | Windows (`hal_win32.c`) |
+|-------------|------------------------------|-------------------------|
+| `eos_gpio_init(cfg)` | Exports the pin through `/sys/class/gpio`; returns `-1` if that fails | No-op, returns `0` |
+| `eos_gpio_write(pin, val)` | Writes `/sys/class/gpio/gpio<pin>/value`; does nothing for a pin that was not initialised | No-op |
+| `eos_gpio_read(pin)` | Reads the sysfs value; `false` for a pin that was not initialised | Returns `false` |
+| `eos_uart_write(port, data, len)` | Stub: discards the data, returns `0` | Stub: discards the data, returns `0` |
+| `eos_uart_read(port, buf, len, timeout)` | Stub: returns `0` (no data) | Stub: returns `0` (no data) |
+| `eos_delay_ms(ms)` | `nanosleep()` | `Sleep()` |
+| `eos_get_tick_ms()` | `clock_gettime(CLOCK_MONOTONIC)` | `GetTickCount64()` |
+
+SPI and I2C are stubs on both backends. On a desktop Linux machine, sysfs GPIO
+usually does not exist or needs root, so `eos_gpio_init()` returns `-1` and
+GPIO calls do nothing.
 
 ## Moving to real hardware
 
@@ -98,9 +113,11 @@ When you're ready to target an MCU:
 
 1. Install the cross-compiler (`arm-none-eabi-gcc`)
 2. Add `-DCMAKE_TOOLCHAIN_FILE=../../toolchains/arm-cortex-m4.cmake` to your cmake command
-3. Flash the resulting binary to your board
 
-Your application code stays the same — only the build command changes.
+Your application code stays the same — only the build command changes. The
+result is a cross-compiled ELF, not yet a flashable image: no Cortex-M board
+port in this repository has been observed to boot (see
+[`STATUS.md`](https://github.com/embeddedos-org/eos/blob/master/docs/process/STATUS.md)).
 
 ## Next steps
 

@@ -1,6 +1,20 @@
 # API Reference
 
-Complete reference for all EoS modules, organized by functional area.
+A quick reference to the most-used calls in the HAL, kernel, multicore,
+crypto and OTA APIs, organised by functional area. It is not exhaustive: the
+public headers declare about 870 functions and this page covers 33 of them.
+Every signature below was checked against its header on 12 Dec 2026.
+
+The complete API reference is generated from the header comments with
+Doxygen. From the root of the repository:
+
+```bash
+doxygen Doxyfile
+# open build-docs/html/index.html
+```
+
+The headers are the source of truth; where this page and a header disagree,
+the header is right.
 
 ---
 
@@ -188,14 +202,16 @@ Requires `EOS_ENABLE_OTA`.
 
 ## Source File Locations
 
+Paths are relative to the repository root.
+
 | Module | Header | Source |
 |--------|--------|--------|
-| HAL Core | `eos/hal/include/eos/hal.h` | `eos/hal/src/hal_common.c` |
-| HAL Extended | `eos/hal/include/eos/hal_extended.h` | `eos/hal/src/hal_extended_stubs.c` |
-| Kernel | `eos/kernel/include/eos/kernel.h` | `eos/kernel/src/task.c`, `sync.c`, `ipc.c` |
-| Multicore | `eos/kernel/include/eos/multicore.h` | `eos/kernel/src/multicore.c` |
-| Crypto | `eos/services/crypto/include/eos/crypto.h` | `eos/services/crypto/src/sha256.c`, `aes.c`, `crc.c` |
-| OTA | `eos/services/ota/include/eos/ota.h` | `eos/services/ota/src/ota.c` |
-| POSIX | `eos/services/posix/include/eos/posix_*.h` | `eos/services/posix/src/posix_*.c` |
-| UI | `eos/services/ui/include/eos/ui.h` | `eos/services/ui/src/ui.c`, `ui_display_drv.c`, `ui_touch_drv.c`, `ui_gesture.c` |
-| Config | `eos/include/eos/eos_config.h` | — (header only) |
+| HAL Core | `hal/include/eos/hal.h` | `hal/src/hal_common.c` |
+| HAL Extended | `hal/include/eos/hal_extended.h` | `hal/src/hal_extended_stubs.c` |
+| Kernel | `kernel/include/eos/kernel.h` | `kernel/src/task.c`, `sync.c`, `ipc.c` |
+| Multicore | `kernel/include/eos/multicore.h` | `kernel/src/multicore.c` |
+| Crypto | `services/crypto/include/eos/crypto.h` | `services/crypto/src/sha256.c`, `aes.c`, `crc.c`, `ed25519_*.c` |
+| OTA | `services/ota/include/eos/ota.h` | `services/ota/src/ota.c` |
+| POSIX | `services/posix/include/eos/posix_*.h` | `services/posix/src/posix_*.c` |
+| UI | `services/ui/include/eos/ui.h` | `services/ui/src/ui.c`, `ui_display_drv.c`, `ui_touch_drv.c`, `ui_gesture.c` |
+| Config | `include/eos/eos_config.h` | — (header only) |

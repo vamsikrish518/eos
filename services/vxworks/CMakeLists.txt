@@ -1,5 +1,6 @@
 # VxWorks Compatibility Layer for EoS
-# Gated by EOS_ENABLE_VXWORKS CMake option (set in parent CMakeLists.txt)
+# Gated by EOS_ENABLE_VXWORKS, off unless passed on the command line
+# (-DEOS_ENABLE_VXWORKS=ON); services/CMakeLists.txt tests it.
 
 add_library(eos_vxworks STATIC
     src/vxworks_task.c

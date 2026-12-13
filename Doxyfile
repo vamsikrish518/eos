@@ -2,11 +2,15 @@
 
 PROJECT_NAME           = "EoS"
 PROJECT_NUMBER         = "0.5.0"
-PROJECT_BRIEF          = "Next-generation embedded OS build system"
-OUTPUT_DIRECTORY       = docs/api
+PROJECT_BRIEF          = "Embedded OS framework in C11"
+# build-docs/ matches "build-*/" in .gitignore. The previous docs/api left
+# thousands of untracked generated files in git status and was copied into
+# the MkDocs site. One path level only: Doxygen does not create parents.
+OUTPUT_DIRECTORY       = build-docs
 
 # Input sources
-INPUT                  = hal kernel core services drivers power net systems include
+INPUT                  = hal kernel core services drivers power net systems include \
+                         pkg/include debug/include toolchains/include
 FILE_PATTERNS          = *.h
 RECURSIVE              = YES
 
@@ -30,7 +34,6 @@ XML_OUTPUT             = xml
 
 # Diagrams
 HAVE_DOT               = NO
-CLASS_DIAGRAMS         = NO
 COLLABORATION_GRAPH    = NO
 INCLUDE_GRAPH          = YES
 INCLUDED_BY_GRAPH      = YES
@@ -38,7 +41,50 @@ INCLUDED_BY_GRAPH      = YES
 # Preprocessing
 ENABLE_PREPROCESSING   = YES
 MACRO_EXPANSION        = YES
-PREDEFINED             = _WIN32=0
+# Many public headers wrap their whole API in "#if EOS_ENABLE_<FEATURE>"
+# (power.h, hal_extended.h, ota.h, ...). The flags default to 0 in
+# include/eos/eos_config.h, so without these definitions Doxygen skipped
+# those APIs entirely. Every EOS_ENABLE_* flag that a public header tests is
+# set here. This affects the documentation build only.
+#
+# _WIN32 is deliberately not defined: "defined(_WIN32)" is true even for
+# _WIN32=0, which made the docs describe the Windows branches.
+PREDEFINED             = EOS_ENABLE_ADC=1 \
+                         EOS_ENABLE_AUDIO=1 \
+                         EOS_ENABLE_BLE=1 \
+                         EOS_ENABLE_CAMERA=1 \
+                         EOS_ENABLE_CAN=1 \
+                         EOS_ENABLE_CELLULAR=1 \
+                         EOS_ENABLE_DAC=1 \
+                         EOS_ENABLE_DISPLAY=1 \
+                         EOS_ENABLE_DMA=1 \
+                         EOS_ENABLE_ETHERNET=1 \
+                         EOS_ENABLE_FILESYSTEM=1 \
+                         EOS_ENABLE_FLASH=1 \
+                         EOS_ENABLE_GNSS=1 \
+                         EOS_ENABLE_GPU=1 \
+                         EOS_ENABLE_HAPTICS=1 \
+                         EOS_ENABLE_HDMI=1 \
+                         EOS_ENABLE_IMU=1 \
+                         EOS_ENABLE_IR=1 \
+                         EOS_ENABLE_MOTOR=1 \
+                         EOS_ENABLE_MOTOR_CTRL=1 \
+                         EOS_ENABLE_MULTICORE=1 \
+                         EOS_ENABLE_NET=1 \
+                         EOS_ENABLE_NFC=1 \
+                         EOS_ENABLE_OTA=1 \
+                         EOS_ENABLE_PCIE=1 \
+                         EOS_ENABLE_POWER=1 \
+                         EOS_ENABLE_PWM=1 \
+                         EOS_ENABLE_RADAR=1 \
+                         EOS_ENABLE_RTC=1 \
+                         EOS_ENABLE_SDIO=1 \
+                         EOS_ENABLE_SENSOR=1 \
+                         EOS_ENABLE_TOUCH=1 \
+                         EOS_ENABLE_UI=1 \
+                         EOS_ENABLE_USB=1 \
+                         EOS_ENABLE_WDT=1 \
+                         EOS_ENABLE_WIFI=1
 
 # Styling
 DISABLE_INDEX          = NO

@@ -2,6 +2,14 @@
 
 Get EoS running on an nRF52840-DK or nRF52832-DK in under 15 minutes.
 
+> **Status — read this first.** The build steps below cross-compile, but they
+> do not yet produce a flashable image. The generic `arm-cortex-m4` toolchain
+> links a plain ELF (`build/blink-gpio`) at `0x8000`, with no vector table or
+> board linker script, and writes no `.hex` or `.bin`; the flashing and
+> serial-output steps describe the intended workflow and cannot be completed
+> today. No nRF52 board has been observed to boot EoS; Cortex-M builds are
+> recorded as "never executed" in [`STATUS.md`](https://github.com/embeddedos-org/eos/blob/master/docs/process/STATUS.md).
+
 ---
 
 ## Hardware
@@ -102,8 +110,8 @@ You should also see **LED1** on the board blinking at 1 Hz.
 
 ## Next steps
 
-- Try the [BLE sensor example](../../examples/ble-sensor/) — uses BLE + I2C
-- Add [eboot secure boot](../../../GETTING_STARTED.md#adding-eboot-secure-boot)
+- Try the [BLE sensor example](https://github.com/embeddedos-org/eos/tree/master/examples/ble-sensor) — uses BLE + I2C
+- Add [eboot secure boot](https://github.com/embeddedos-org/eos/blob/master/GETTING_STARTED.md#adding-eboot-secure-boot)
 - Create a new project: `ebuild new my-app --template ble-sensor --board nrf52`
 
 ## Troubleshooting

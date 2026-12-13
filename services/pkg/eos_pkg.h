@@ -268,7 +268,7 @@ int eos_pkg_check_payload_sizes(uint32_t binary_size, uint32_t resources_size);
  * package is fine, this loader cannot run it yet.
  *
  * A successful launch records the child's PID in
- * <install_path>/.eos-pkg.pid and persists the RUNNING state, so a
+ * `<install_path>/.eos-pkg.pid` and persists the RUNNING state, so a
  * later process -- eos_pkg_stop(), usually a separate CLI invocation --
  * can stop exactly that process. If the PID cannot be recorded the
  * launch is undone: the child is killed and the package is left in
@@ -283,7 +283,7 @@ int  eos_pkg_run(const eapp_db_t *db, const char *package_id, int argc, char **a
  * @brief Stop a running package by signalling exactly the process
  *        eos_pkg_run() recorded, by PID -- never by name.
  *
- * The PID lives in <install_path>/.eos-pkg.pid, written by run() next
+ * The PID lives in `<install_path>/.eos-pkg.pid`, written by run() next
  * to the binary it launched; the version-1 database format is
  * untouched. stop() sends SIGTERM (TerminateProcess on Windows),
  * waits a short grace period, then escalates to SIGKILL, and persists

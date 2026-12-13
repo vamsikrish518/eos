@@ -209,7 +209,7 @@ Legacy/Niche:
 | ARM Cortex-A / ARM64 | `aarch64-linux-gnu.yaml` | `aarch64-linux-gnu-gcc` | ✅ Ready |
 | RISC-V 64 | `riscv64-linux-gnu.yaml` | `riscv64-linux-gnu-gcc` | ✅ Ready |
 | x86_64 | `x86_64-linux-gnu.yaml` | `x86_64-linux-gnu-gcc` | ✅ Ready |
-| Xtensa (ESP32) | [`toolchains/xtensa-esp32.cmake`](../toolchains/xtensa-esp32.cmake) | `xtensa-esp32-elf-gcc` | ✅ Ready |
+| Xtensa (ESP32) | [`toolchains/xtensa-esp32.cmake`](https://github.com/embeddedos-org/eos/blob/master/toolchains/xtensa-esp32.cmake) | `xtensa-esp32-elf-gcc` | ✅ Ready |
 | MIPS | — | `mips-linux-gnu-gcc` | ⚠️ Needs toolchain file |
 | PowerPC | — | `powerpc-linux-gnu-gcc` | ⚠️ Needs toolchain file |
 | SPARC | — | `sparc-elf-gcc` | ⚠️ Needs toolchain file |

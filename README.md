@@ -111,6 +111,15 @@ cmake --build build/host --parallel
 | `EOS_BUILD_TESTS` | `OFF` | Build `tests/` and enable `ctest` |
 | `EOS_PLATFORM` | `linux` | `linux` \| `rtos`; selects the HAL backend |
 | `EOS_PRODUCT` | *(empty)* | One of the 48 profiles in `products/`; empty = full build |
+| `EOS_ENABLE_POSIX` | `OFF` | Build the POSIX compatibility layer (`eos_posix`) |
+| `EOS_ENABLE_VXWORKS` | `OFF` | Build the VxWorks compatibility layer (`eos_vxworks`) |
+| `EOS_ENABLE_LINUX_IPC` | `OFF` | Build `eos_linux_ipc`; also needs multicore (`-DCMAKE_C_FLAGS=-DEOS_ENABLE_MULTICORE=1`, or a profile that enables it) |
+| `EOS_BUILD_UI` | `OFF` | Build `eos_ui`; links LVGL when an `lvgl` target exists |
+| `EOS_ENABLE_FUZZING` | `OFF` | Build the libFuzzer targets in `tests/fuzz/`; needs Clang and `EOS_BUILD_TESTS=ON` |
+
+Feature flags inside the libraries (`EOS_ENABLE_NET`, `EOS_ENABLE_POWER`, …)
+are C preprocessor macros, not CMake options: a product profile sets them, and
+`include/eos/eos_config.h` defaults the rest to `0`.
 
 `CMakeLists.txt` picks the HAL backend: `hal_linux.c` on a Unix-like target
 when not cross-compiling or when `EOS_PLATFORM=linux` (the default);
@@ -159,7 +168,9 @@ python run_all_tests.py
 
 On macOS (Apple Clang 21, CMake 4.3) on 11 Dec 2026, the C suite ran 74
 tests, all passing, both with `-DEOS_PRODUCT=vbox_test` and without a product.
-The Python suites were not run for this README.
+On Ubuntu 24.04 (GCC 13.3, CMake 3.28) on 12 Dec 2026, the commands above ran
+74 C tests and 80 Python tests, all passing; the C suite also passed without
+a product.
 
 On native POSIX builds, `test_net` exercises a real TCP loopback round-trip.
 Some WSL environments redirect or disable `127.0.0.1`; when that is confirmed
@@ -184,9 +195,20 @@ See [`TESTING.md`](TESTING.md) for the project's testing standards.
 - [`docs/adr/`](docs/adr/) — architecture decision records
 - [`docs/process/AGENTS.md`](docs/process/AGENTS.md) — repo orientation map (targets, options, file map, gotchas)
 - [`DEPLOYMENT.md`](DEPLOYMENT.md) — deployment notes
-- [`examples/`](examples/) — example applications
+- [`examples/`](examples/README.md) — example applications, with which ones build on a host
 - [`docs/`](docs/) — full documentation set (`mkdocs.yml`); API docs via `Doxyfile`
 - [`CHANGELOG.md`](CHANGELOG.md) — release history
+
+To build the documentation locally:
+
+```bash
+# API reference from the header comments (Doxygen 1.9+)
+doxygen Doxyfile                 # writes build-docs/html/index.html
+
+# Documentation site
+python -m pip install -r docs/requirements.txt
+mkdocs build --strict            # writes site/
+```
 
 ## Contributing
 

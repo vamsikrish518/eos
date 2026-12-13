@@ -2,6 +2,15 @@
 
 Get EoS running on an STM32 Nucleo or Discovery board.
 
+> **Status — read this first.** The build steps below cross-compile, but they
+> do not yet produce a flashable image. The generic `arm-cortex-m4` toolchain
+> links a plain ELF (`build/blink-gpio`) at `0x8000`, with no vector table or
+> board linker script, and writes no `.hex` or `.bin`; the flashing and
+> serial-output steps describe the intended workflow and cannot be completed
+> today. No STM32 board has been observed to boot EoS; Cortex-M builds are
+> recorded as "never executed" in [`STATUS.md`](https://github.com/embeddedos-org/eos/blob/master/docs/process/STATUS.md). Board code exists for the STM32F407 Discovery
+> (`boards/stm32f407_discovery/`), without a recorded on-hardware run.
+
 ---
 
 ## Hardware

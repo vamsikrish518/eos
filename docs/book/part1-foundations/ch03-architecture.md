@@ -7,7 +7,7 @@
 ## 3.1 Design Principles
 
 
-![Figure: EoS 6-Layer System Architecture — from hardware through kernel to applications](images/eos-architecture.png)
+![Figure: EoS 6-Layer System Architecture — from hardware through kernel to applications](../images/eos-architecture.png)
 
 EoS is built on six foundational principles:
 
@@ -332,7 +332,7 @@ Toolchains are YAML-based definitions specifying CC, CXX, AR, sysroot, and flags
 |---------------|-------------------|
 | aarch64-linux-gnu.cmake | ARM64 Linux |
 | x86_64-linux-gnu.cmake | x86_64 Linux |
-| iscv64-linux-gnu.cmake | RISC-V 64 Linux |
+| riscv64-linux-gnu.cmake | RISC-V 64 Linux |
 | arm-none-eabi.cmake | ARM Cortex-M/R bare-metal |
 
 Usage:

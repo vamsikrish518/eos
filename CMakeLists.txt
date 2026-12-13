@@ -27,7 +27,9 @@ endif()
 
 option(EOS_BUILD_TESTS "Build unit tests" OFF)
 set(EOS_PLATFORM "linux" CACHE STRING "Target platform (linux|rtos)")
-set(EOS_PRODUCT "" CACHE STRING "Target product profile (robot|vacuum|industrial|voice|aerospace|satellite|mobile|watch|adapter|gateway|medical|automotive|drone|iot|hmi|wearable|pos|printer|cockpit|banking|crypto_hw|telecom|diagnostic|telemedicine|ground_control|space_comm|plc|autonomous|infotainment|thermostat|security_cam|smart_home|xr_headset|computer|smart_tv|gaming|server|ai_edge|router|ev|fitness)")
+# The help text names the source of truth rather than listing profiles: the
+# list it used to carry had drifted to 41 of the 48 headers in products/.
+set(EOS_PRODUCT "" CACHE STRING "Target product profile: a header name in products/ without .h (e.g. vbox_test, iot); empty = full build")
 
 # ====================================================================
 # Product Configuration
@@ -69,10 +71,13 @@ if(EOS_BUILD_TESTS AND NOT EOS_PRODUCT)
 endif()
 
 # The GDB stub is compiled out by default (EOS_ENABLE_GDB_STUB defaults to 0
-# in eos_config.h) and has no authentication, so no product build ever turns
-# it on. The test suite exercises it (test_debug links eos_debug), so test
-# builds enable it for the library translation unit itself -- a definition
-# on the test target alone would not reach gdb_stub.c. This is deliberately
+# in eos_config.h), and no product build turns it on. Where it is enabled, a
+# session must authenticate through the backend registered with
+# eos_gdb_set_auth() (EOS_GDB_REQUIRE_AUTH, default 1; see
+# debug/include/eos/gdb_stub.h). The test suite exercises it (test_debug
+# links eos_debug), so test builds enable it for the library translation
+# unit itself -- a definition on the test target alone would not reach
+# gdb_stub.c. This is deliberately
 # NOT part of the block above: that block is skipped when a product is
 # selected, and the vbox_test CI job builds with EOS_BUILD_TESTS=ON *and* a
 # product, so test_debug would fail to link there. No product profile sets
