@@ -51,7 +51,8 @@ typedef int (*FUNCPTR)(int, int, int, int, int, int, int, int, int, int);
  * @param options   Task option flags (accepted, not all honored).
  * @param stackSize Stack size in bytes.
  * @param entryPt   Task entry function.
- * @param arg1..arg10  Arguments passed to the entry function.
+ * @param arg1,arg2,arg3,arg4,arg5,arg6,arg7,arg8,arg9,arg10
+ *                  Arguments passed to the entry function.
  * @return TASK_ID on success, TASK_ID_ERROR on failure.
  */
 TASK_ID taskSpawn(const char *name, int priority, int options,

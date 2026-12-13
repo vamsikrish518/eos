@@ -22,6 +22,11 @@ build_coverage/
 build_qemu_arm64/
 build_sim/ 
 
+# Generated documentation: mkdocs build writes /site/ by default (anchored, so
+# the tracked docs/site/ is unaffected); Doxygen writes build-docs/, which
+# build-*/ above already covers.
+/site/
+
 # Sanitizer build trees. bsan/ and bsan2/ reached master in #110 -- 1441
 # files, 12.2 MB, four object files and a CMakeCache.txt full of absolute
 # paths from one contributor's machine. Every other build directory listed

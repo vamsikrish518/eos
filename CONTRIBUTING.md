@@ -41,10 +41,11 @@ optional for API documentation; on Windows it can be installed with
 `winget install --id DimitriVanHeesch.Doxygen --exact`, or through the package
 manager provided by the host operating system.
 
-`EOS_PRODUCT=vbox_test` is required alongside `EOS_BUILD_TESTS=ON`: the OTA,
-sensor, motor, and power tests only compile against a product profile that
-enables those services, and `vbox_test` is the profile meant for host-side
-testing.
+`EOS_PRODUCT=vbox_test` is the profile CI uses for host-side testing, so use it
+to match CI. A test build without a product also works: when
+`EOS_BUILD_TESTS=ON` and `EOS_PRODUCT` is empty, the root `CMakeLists.txt`
+turns on the feature flags the suite covers (multicore, net, power, OTA,
+sensor, filesystem, motor control).
 
 To build a specific product profile:
 ```bash

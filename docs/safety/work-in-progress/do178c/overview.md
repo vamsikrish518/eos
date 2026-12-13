@@ -67,7 +67,7 @@ EoS may leverage the following DO-178C supplements where applicable:
 | Model-Based Development | DO-331 | 🔲 Future — if model-based design is adopted |
 | Object-Oriented Technology | DO-332 | ❌ N/A — EoS is written in C |
 | Formal Methods | DO-333 | 🔲 Future — for DAL A kernel verification |
-| Tool Qualification | DO-330 | ✅ Required — see [tool_qualification section below](#6-tool-qualification) |
+| Tool Qualification | DO-330 | ✅ Required — see [tool_qualification section below](#6-tool-qualification-do-330) |
 
 ## 6. Tool Qualification (DO-330)
 

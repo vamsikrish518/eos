@@ -20,7 +20,7 @@
  * task's a1 is therefore the frame address plus XT_STACK_FRAME, and a1 is
  * not stored.
  *
- * Included from assembly, so only #defines.
+ * Included from assembly, so it contains only preprocessor definitions.
  */
 
 #ifndef EOS_XTENSA_FRAME_H
