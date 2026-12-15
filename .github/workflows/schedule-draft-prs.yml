@@ -1,0 +1,122 @@
+﻿name: Schedule Daily Draft PRs to Upstream
+
+on:
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview eligible branches without creating PRs"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  create-draft-prs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create up to 10 upstream draft PRs respecting rate caps
+        env:
+          GH_TOKEN: ${{ secrets.UPSTREAM_PR_TOKEN }}
+          UPSTREAM_REPO: embeddedos-org/eos
+          FORK_OWNER: vamsikrish518
+          BASE_BRANCH: master
+          BRANCH_PREFIX: ""
+          DAILY_CAP: "10"
+          WEEKLY_CAP: "70"
+          MONTHLY_CAP: "300"
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git remote add upstream "https://github.com/${UPSTREAM_REPO}.git" 2>/dev/null || true
+          git fetch upstream "$BASE_BRANCH" --quiet
+
+          now_epoch=$(date -u +%s)
+          week_cutoff=$(date -u -d "@$((now_epoch - 7 * 86400))" +%Y-%m-%dT%H:%M:%SZ)
+          month_cutoff=$(date -u -d "@$((now_epoch - 30 * 86400))" +%Y-%m-%dT%H:%M:%SZ)
+
+          pr_dates=$(gh pr list --repo "$UPSTREAM_REPO" --author "$FORK_OWNER" --state all --limit 500 \
+            --json createdAt --jq '.[].createdAt')
+
+          week_count=0
+          month_count=0
+          while IFS= read -r ts; do
+            [[ -z "$ts" ]] && continue
+            if [[ "$ts" > "$month_cutoff" || "$ts" == "$month_cutoff" ]]; then
+              month_count=$((month_count + 1))
+            fi
+            if [[ "$ts" > "$week_cutoff" || "$ts" == "$week_cutoff" ]]; then
+              week_count=$((week_count + 1))
+            fi
+          done <<< "$pr_dates"
+
+          remaining_week=$((WEEKLY_CAP - week_count))
+          remaining_month=$((MONTHLY_CAP - month_count))
+
+          echo "Upstream PRs by ${FORK_OWNER}: last 7d=${week_count}/${WEEKLY_CAP}, last 30d=${month_count}/${MONTHLY_CAP}"
+
+          allowed=$DAILY_CAP
+          if (( remaining_week < allowed )); then allowed=$remaining_week; fi
+          if (( remaining_month < allowed )); then allowed=$remaining_month; fi
+
+          if (( allowed <= 0 )); then
+            echo "Weekly or monthly cap reached. Nothing to create today."
+            exit 0
+          fi
+
+          created=0
+          while IFS= read -r ref; do
+            [[ -z "$ref" ]] && continue
+            branch="${ref#refs/remotes/origin/}"
+
+            [[ "$branch" == "$BASE_BRANCH" || "$branch" == "main" || "$branch" == "HEAD" ]] && continue
+            if [[ -n "$BRANCH_PREFIX" && "$branch" != "$BRANCH_PREFIX"* ]]; then
+              continue
+            fi
+
+            ahead_count=$(git rev-list --count "upstream/${BASE_BRANCH}..origin/${branch}")
+            if (( ahead_count == 0 )); then
+              continue
+            fi
+
+            existing_pr=$(gh pr list --repo "$UPSTREAM_REPO" --state all \
+              --head "${FORK_OWNER}:${branch}" --json number --jq 'length')
+            if (( existing_pr > 0 )); then
+              echo "Skipping '${branch}': upstream PR already exists."
+              continue
+            fi
+
+            commit_subject=$(git log -1 --format="%s" "origin/${branch}")
+            commit_body=$(git log -1 --format="%b" "origin/${branch}")
+            pr_title="${commit_subject:-$branch}"
+            pr_body="${commit_body:-Automated draft PR from branch ${branch}.}"
+
+            if [[ "$DRY_RUN" == "true" ]]; then
+              echo "[DRY RUN] Would open draft PR on ${UPSTREAM_REPO} for '${FORK_OWNER}:${branch}': ${pr_title}"
+            else
+              gh pr create \
+                --repo "$UPSTREAM_REPO" \
+                --base "$BASE_BRANCH" \
+                --head "${FORK_OWNER}:${branch}" \
+                --title "$pr_title" \
+                --body "$pr_body" \
+                --draft
+              echo "Opened draft PR for '${FORK_OWNER}:${branch}'."
+            fi
+
+            created=$((created + 1))
+            if (( created >= allowed )); then
+              break
+            fi
+          done < <(git for-each-ref --sort=creatordate --format="%(refname)" refs/remotes/origin/)
+
+          echo "Done. Draft PRs created today: ${created}."
